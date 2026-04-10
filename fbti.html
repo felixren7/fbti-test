@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FBTI 足球人格测试</title>
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --primary-color: #2e7d32; /* 足球场草坪绿 */
+            --text-main: #333333;
+            --text-sub: #888888;
+            --border-color: #e0e0e0;
+            --hover-bg: #e8f5e9;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部导航 */
+        .header {
+            text-align: center;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 16px 16px 0 0;
+            margin-top: 10px;
+        }
+        .progress-bar-bg {
+            background-color: #f0f0f0;
+            height: 6px;
+            border-radius: 3px;
+            width: 100%;
+            position: relative;
+        }
+        .progress-bar-fill {
+            background-color: var(--primary-color);
+            height: 100%;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            text-align: right;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 8px;
+        }
+
+        /* 卡片内容区 */
+        .content-area {
+            flex: 1;
+            padding: 0 20px 30px 20px;
+            background-color: var(--card-bg);
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        /* 欢迎页 & 结果页 */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            margin-top: 40px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .welcome-desc {
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .btn-start {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            text-align: center;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn-start:active { opacity: 0.8; }
+
+        /* 题目样式 */
+        .question-tag {
+            display: inline-block;
+            background-color: #f0f0f0;
+            color: var(--text-sub);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 15px;
+            margin-top: 10px;
+        }
+        .question-text {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background-color: transparent;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            line-height: 1.4;
+        }
+        .option-btn:hover {
+            background-color: var(--hover-bg);
+            border-color: var(--primary-color);
+        }
+        .option-letter {
+            font-weight: bold;
+            color: var(--text-sub);
+            margin-right: 15px;
+            font-size: 16px;
+            min-width: 20px;
+        }
+
+        /* 结果页样式 */
+        .result-header {
+            text-align: center;
+            margin-top: 30px;
+        }
+        .result-sub {
+            color: var(--text-sub);
+            font-size: 14px;
+        }
+        .result-type {
+            font-size: 36px;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+        .result-img {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .result-box {
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+        .result-box-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 8px;
+        }
+        .result-box-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 加载动画 */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 50px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-text {
+            text-align: center;
+            color: var(--text-sub);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">SBTI 人格测试 (Football 版)</div>
+
+    <div id="welcomeScreen" class="screen active content-area" style="border-radius: 0;">
+        <div class="welcome-title">寻找你的绿茵灵魂</div>
+        <div class="welcome-desc">
+            人生是个漫长的客场，而我们都只是在看台上无能狂怒的吗喽。<br><br>
+            请保持你平时看球时“呼吸机+速效救心丸”的状态，凭直觉完成以下20题，测出你真实的看球人格与球星模版。
+        </div>
+        <button class="btn-start" onclick="startTest()">开始测试</button>
+    </div>
+
+    <div id="testScreen" class="screen">
+        <div class="progress-container">
+            <div class="progress-bar-bg">
+                <div id="progressBar" class="progress-bar-fill"></div>
+            </div>
+            <div id="progressText" class="progress-text">1 / 20</div>
+        </div>
+        <div class="content-area">
+            <div id="questionTag" class="question-tag">第 1 题</div>
+            <div id="questionText" class="question-text">加载中...</div>
+            <div id="optionsContainer">
+                </div>
+        </div>
+    </div>
+
+    <div id="loadingScreen" class="screen content-area" style="border-radius: 0;">
+        <div class="loader"></div>
+        <div class="loading-text">正在通过 VAR 审查你的灵魂...</div>
+    </div>
+
+    <div id="resultScreen" class="screen content-area" style="border-radius: 0;">
+        <div class="result-header">
+            <div class="result-sub">你的人格类型是：</div>
+            <div id="resultType" class="result-type">P.A.I.N</div>
+            <div id="resultName" style="font-weight: bold; font-size: 18px;">(纯爱折磨派)</div>
+        </div>
+        
+        <div id="resultIcon" class="result-img">🎭</div>
+
+        <div class="result-box">
+            <div class="result-box-title">该人格的简单解读</div>
+            <div id="resultDesc" class="result-box-text">描述加载中...</div>
+        </div>
+
+        <div class="result-box">
+            <div class="result-box-title">🌟 你的专属球星/球队模板</div>
+            <div id="resultTemplate" class="result-box-text" style="font-weight: bold; color: var(--primary-color);">模版加载中...</div>
+        </div>
+
+        <button class="btn-start" onclick="location.reload()" style="margin-top: 20px;">重新测试</button>
+    </div>
+
+</div>
+
+<script>
+    // 题目数据
+    const questions = [
+        {
+            q: "你的主队是一支：历史悠久，曾经大杀四方，但最近几年总是在给你惊喜和惊吓之间反复横跳。刚才他们在第95分钟被保级队倒钩绝平了。此时你？",
+            options: [
+                { id: "A", text: "怒砸遥控器，卸载懂球帝，发誓这辈子再看他们踢球我就是狗。" },
+                { id: "B", text: "介于A和C之间，沉默地看着天花板怀疑人生。" },
+                { id: "C", text: "深吸一口气，微笑着打开各大论坛准备欣赏破防梗图，习惯了。" }
+            ]
+        },
+        {
+            q: "当你听到“圆规”这个词，你的第一脑回路是？",
+            options: [
+                { id: "A", text: "一种用于画圆的数学文具。" },
+                { id: "B", text: "某位身披红色战袍、喜欢原地360度回旋的边锋。" },
+                { id: "C", text: "一种可以用来嘲讽死敌的顶级互联网赛博乐器。" }
+            ]
+        },
+        {
+            q: "选购新赛季球衣时，你的品味通常是？",
+            options: [
+                { id: "A", text: "永远的经典配色，印上最有天赋或最核心球员的名字。" },
+                { id: "B", text: "只要是那个永不服输、把自律刻进骨子里的7号男人，闭眼入。" },
+                { id: "C", text: "怎么花里胡哨怎么来，主打一个穿去踢野球能闪瞎对手的眼睛。" }
+            ]
+        },
+        {
+            q: "当你看到自家门将开始在禁区内面对逼抢玩脚下绣花活时，你的反应？",
+            options: [
+                { id: "A", text: "觉得这是现代足球高位建构的必经之路，很合理。" },
+                { id: "B", text: "括约肌收紧，心跳加速，手已经摸到了救心丸的瓶盖。" },
+                { id: "C", text: "兴奋地打开手机录像，准备捕捉本周《天下足球》五大囧素材。" }
+            ]
+        },
+        {
+            q: "朋友问你：“这赛季你觉得谁能拿欧冠？”你会：",
+            options: [
+                { id: "A", text: "疯狂奶死敌：“那肯定是XXX啊，宇宙无敌！”主打神秘学毒奶。" },
+                { id: "B", text: "拿出xG(预期进球)和战术板，理性分析各队高位压迫体系。" },
+                { id: "C", text: "“谁拿无所谓，只要死敌出局我就开心。”" }
+            ]
+        },
+        {
+            q: "比赛踢到第85分钟，你的主队3-0领先，你会？",
+            options: [
+                { id: "A", text: "安心关掉直播，睡觉/打游戏去了。" },
+                { id: "B", text: "继续看，万一还能进第4个呢！进攻不能停！" },
+                { id: "C", text: "开始提心吊胆，生怕被连追4球，“让三追四”的剧本太熟了。" }
+            ]
+        },
+        {
+            q: "遇到一个完全不懂球的朋友把“越位”解释为“跑得比球快”，你？",
+            options: [
+                { id: "A", text: "拿水杯和牙签，在桌子上给他进行半小时的越位规则硬核科普。" },
+                { id: "B", text: "敷衍地点点头：“啊对对对，就是这样。”" },
+                { id: "C", text: "趁机忽悠他：“不仅如此，禁区里跑太快还会被判超速罚下。”" }
+            ]
+        },
+        {
+            q: "你认为一个顶级前锋最核心的特质是什么？",
+            options: [
+                { id: "A", text: "逆境中的大心脏、极致的进球嗅觉和恐怖的弹跳力。" },
+                { id: "B", text: "华丽的盘带、上帝视角的传球和让后卫找不着北的灵动。" },
+                { id: "C", text: "搞笑的节目效果、空门不进的快乐以及制造话题的能力。" }
+            ]
+        },
+        {
+            q: "裁判做出了极具争议的判罚，吹掉了你们的绝杀好球，赛后你会？",
+            options: [
+                { id: "A", text: "制作裁判瞎眼GIF，在各大论坛激情对线三百回合。" },
+                { id: "B", text: "叹息一声，感叹这就是足球的残缺美。" },
+                { id: "C", text: "坚信这是足总/欧足联/老佛爷的惊天阴谋。" }
+            ]
+        },
+        {
+            q: "看到其他球迷疯狂吹捧他们刚买的18岁小妖是“下一个金球先生”时：",
+            options: [
+                { id: "A", text: "嗤之以鼻，甩出荣誉簿和进球数据疯狂打脸。" },
+                { id: "B", text: "微微一笑，静静看他们装X。" },
+                { id: "C", text: "顺水推舟跟着一起猛吹，试图用捧杀战术毁掉这名新星。" }
+            ]
+        },
+        {
+            q: "如果让你选择一种赢球方式，你绝对偏爱：",
+            options: [
+                { id: "A", text: "场面极致丝滑，传控如水银泻地，把对面溜得像猴，3-0。" },
+                { id: "B", text: "场面难看，全场挨打控球率20%，但90分钟反击偷个1-0。" },
+                { id: "C", text: "荡气回肠的互捅局，落后、扳平、被反超、再绝杀的5-4。" }
+            ]
+        },
+        {
+            q: "主队陷入低谷，连续几年无冠甚至掉出欧冠区，你的做法是？",
+            options: [
+                { id: "A", text: "骂骂咧咧喊着“教练下课”，但下周半夜准时爬起来看比赛。" },
+                { id: "B", text: "暂时脱坑当理智粉，等重返巅峰了再回来。" },
+                { id: "C", text: "彻底黑化，变成队内球员的头号黑粉，靠看笑话维持兴趣。" }
+            ]
+        },
+        {
+            q: "你遇到绝杀时刻的看球姿势是？",
+            options: [
+                { id: "A", text: "脱衣滑跪庆祝，甚至不顾膝盖在客厅地板上磨秃皮。" },
+                { id: "B", text: "惊声尖叫，伴随着标志性的“Siuuuu！”吵醒隔壁小区。" },
+                { id: "C", text: "表面稳如老狗，内心疯狂OS：“卧槽卧槽卧槽”。" }
+            ]
+        },
+        {
+            q: "对VAR（视频助理裁判）的真实态度：",
+            options: [
+                { id: "A", text: "破坏了足球流畅性和进球瞬间的激情，纯属多余！" },
+                { id: "B", text: "绝对的公平最重要，体毛越位也是越位，支持高科技。" },
+                { id: "C", text: "薛定谔的VAR：偏向我主队就是好东西，不利于我就是黑哨。" }
+            ]
+        },
+        {
+            q: "主队斥巨资买了一个1亿欧元的球员，但他前三场0进球0助攻，你会？",
+            options: [
+                { id: "A", text: "直接打上“水货”标签，要求俱乐部赶紧退货止损。" },
+                { id: "B", text: "给他时间，相信他能适应球队体系，好饭不怕晚。" },
+                { id: "C", text: "开始研究他的抽象动作并制作搞笑GIF，加入全网狂欢。" }
+            ]
+        },
+        {
+            q: "赛后看新闻，你最先点开的内容是？",
+            options: [
+                { id: "A", text: "比赛战报、控球率、跑动距离等硬核数据统计。" },
+                { id: "B", text: "主教练赛后发布会的抓马发言和甩锅艺术。" },
+                { id: "C", text: "各大评论区的沙雕梗图和球迷破防语录。" }
+            ]
+        },
+        {
+            q: "看到对面门将为了保住1-0的胜果，第70分钟就开始频繁抽筋倒地磨蹭时间：",
+            options: [
+                { id: "A", text: "疯狂口吐芬芳，恨不得冲进屏幕给他一张黄牌。" },
+                { id: "B", text: "虽然恶心，但觉得这也是合理的战术运用，能赢就行。" },
+                { id: "C", text: "默默记下时间，等补时阶段自家前锋绝平时再去疯狂嘲讽。" }
+            ]
+        },
+        {
+            q: "你对“伪九号”、“内收边后卫”、“肋部空间”这些词汇的掌握度？",
+            options: [
+                { id: "A", text: "战术板就在手边，张口就是阵型切换，战术大师本师。" },
+                { id: "B", text: "懂一点点，但看球主要还是看进球和过人。" },
+                { id: "C", text: "把球传给跑得最快的那个，或者往禁区里砸就完事了！" }
+            ]
+        },
+        {
+            q: "如果你的恋爱对象不让你半夜看球，你会？",
+            options: [
+                { id: "A", text: "足球无关生死，足球高于生死！果断选择看球。" },
+                { id: "B", text: "悄悄在被窝里用手机静音看文字直播，主打卑微求生。" },
+                { id: "C", text: "试图把ta也同化成球迷，一起熬夜一起破防。" }
+            ]
+        },
+        {
+            q: "总结一下你的足球观：",
+            options: [
+                { id: "A", text: "荣誉和数据才是王道，没有冠军一切都是空谈。" },
+                { id: "B", text: "美丽足球和青春风暴才是最纯粹的浪漫。" },
+                { id: "C", text: "人生是个副本，看球图个乐子，今天你笑我明天我笑你。" }
+            ]
+        }
+    ];
+
+    // 结果数据
+    const resultsData = {
+        GOAT: {
+            type: "G.O.A.T",
+            name: "(铁血数据派)",
+            icon: "🐐",
+            desc: "你对胜利有着近乎偏执的渴望。竞技体育菜是原罪，荣誉和数据才是永恒的王道。你有一颗大心脏，从不惧怕逆境。比起过程的美丽，你更在乎最终捧杯的那一刻。",
+            template: "克里斯蒂亚诺·罗纳尔多 (CR7) / 罗伊·基恩"
+        },
+        MEME: {
+            type: "M.E.M.E",
+            name: "(赛博乐子派)",
+            icon: "🤡",
+            desc: "看球嘛，最重要是开心！你早已超脱了输赢的低级趣味，致力于在各大论坛搜集梗图。比起精彩的世界波，你更期待看到圆规转圈、超级大空门不进和教练席上的名场面。",
+            template: "安东尼 (Antony) / 巴洛特利 / 马奎尔"
+        },
+        VARS: {
+            type: "V.A.R.S",
+            name: "(理智战术派)",
+            icon: "♟️",
+            desc: "你是教练席上的战术大师。你看球自带上帝视角，比起单纯的情绪宣泄，你更喜欢分析xG、控球率、肋部穿插和半空间利用。你是球场外最理智的大脑。",
+            template: "德布劳内 (KDB) / 瓜迪奥拉"
+        },
+        PAIN: {
+            type: "P.A.I.N",
+            name: "(纯爱折磨派)",
+            icon: "💊",
+            desc: "朋友，你不是在看球，你是在“渡劫”。你的灵魂被劈成了两半：一半对胜利极度渴望，充满不服输的执念；另一半却常年被主队抽象的防守和过山车般的战绩所折磨。你常年随身携带速效救心丸，仰卧起坐是你的常态。你是真正的纯爱战神。",
+            template: "“自带逆境属性的红白魔鬼” (极致的C罗精神 + 永远在坐过山车的阿森纳球迷 的复合体)"
+        }
+    };
+
+    let currentQuestionIndex = 0;
+    let answers = [];
+
+    // 初始化/开始测试
+    function startTest() {
+        document.getElementById('welcomeScreen').classList.remove('active');
+        document.getElementById('testScreen').classList.add('active');
+        renderQuestion();
+    }
+
+    // 渲染题目
+    function renderQuestion() {
+        const qData = questions[currentQuestionIndex];
+        
+        // 更新进度
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById('progressBar').style.width = progressPercent + '%';
+        document.getElementById('progressText').innerText = `${currentQuestionIndex + 1} / ${questions.length}`;
+        document.getElementById('questionTag').innerText = `第 ${currentQuestionIndex + 1} 题`;
+        
+        // 更新题目文本
+        document.getElementById('questionText').innerText = qData.q;
+        
+        // 更新选项
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+        
+        qData.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.onclick = () => selectOption(opt.id);
+            btn.innerHTML = `<span class="option-letter">${opt.id}</span> <span>${opt.text}</span>`;
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    // 选择选项
+    function selectOption(choice) {
+        answers.push(choice);
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            renderQuestion();
+        } else {
+            // 测试结束
+            document.getElementById('progressBar').style.width = '100%';
+            showLoading();
+        }
+    }
+
+    // 显示加载动画
+    function showLoading() {
+        document.getElementById('testScreen').classList.remove('active');
+        document.getElementById('loadingScreen').classList.add('active');
+        
+        setTimeout(() => {
+            calculateAndShowResult();
+        }, 1500); // 假装在计算
+    }
+
+    // 计算结果并展示
+    function calculateAndShowResult() {
+        // 简单的计算逻辑：统计A, B, C的数量
+        let counts = { A: 0, B: 0, C: 0 };
+        answers.forEach(ans => {
+            if(counts[ans] !== undefined) counts[ans]++;
+        });
+
+        let finalType = 'PAIN'; // 默认是混合折磨型
+
+        if (counts.A >= 10) {
+            finalType = 'GOAT';
+        } else if (counts.C >= 10) {
+            finalType = 'MEME';
+        } else if (counts.B >= 9) {
+            finalType = 'VARS';
+        } else {
+            // 如果比较均衡（比如 7A, 6B, 7C），说明这人既有胜负欲，又懂战术，还爱看乐子，妥妥的仰卧起坐折磨王
+            finalType = 'PAIN';
+        }
+
+        const res = resultsData[finalType];
+
+        document.getElementById('loadingScreen').classList.remove('active');
+        
+        document.getElementById('resultType').innerText = res.type;
+        document.getElementById('resultName').innerText = res.name;
+        document.getElementById('resultIcon').innerText = res.icon;
+        document.getElementById('resultDesc').innerText = res.desc;
+        document.getElementById('resultTemplate').innerText = res.template;
+
+        document.getElementById('resultScreen').classList.add('active');
+    }
+</script>
+
+</body>
+</html>
